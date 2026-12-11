@@ -21,11 +21,25 @@ export interface ModelConfig {
   baseUrl?: string;
 }
 
+/** Harness 熔断与预算默认配置（传 0 表示不限制）。 */
+export interface HarnessConfig {
+  /** 连续工具失败熔断阈值，默认 3 */
+  maxConsecutiveToolErrors?: number;
+  /** 连续相同调用死循环熔断阈值，默认 3 */
+  maxRepeatedToolCalls?: number;
+  /** 单次任务最大工具调用总步数，默认 100 */
+  maxToolCalls?: number;
+  /** 单次任务最大超时时间（毫秒），默认 300000 */
+  timeoutMs?: number;
+}
+
 /** 项目配置。 */
 export interface AppConfig {
   model?: ModelConfig;
   /** 是否流式展示回复：true 逐字打印，false 等完整回复后一次性打印。默认 true。 */
   stream?: boolean;
+  /** Harness 默认熔断配置 */
+  harness?: HarnessConfig;
 }
 
 const CONFIG_FILENAME = "config.yaml";
@@ -47,6 +61,33 @@ function optionalString(value: unknown, field: string): string | undefined {
   }
   const trimmed = value.trim();
   return trimmed === "" ? undefined : trimmed;
+}
+
+function optionalNonNegativeInt(value: unknown, field: string): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new Error(`${CONFIG_FILENAME} 中的 "${field}" 必须是非负整数`);
+  }
+  return value;
+}
+
+function parseHarness(value: unknown): HarnessConfig {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`${CONFIG_FILENAME} 中的 "harness" 必须是键值对象`);
+  }
+  const raw = value as Record<string, unknown>;
+  return {
+    maxConsecutiveToolErrors: optionalNonNegativeInt(
+      raw.maxConsecutiveToolErrors,
+      "harness.maxConsecutiveToolErrors",
+    ),
+    maxRepeatedToolCalls: optionalNonNegativeInt(
+      raw.maxRepeatedToolCalls,
+      "harness.maxRepeatedToolCalls",
+    ),
+    maxToolCalls: optionalNonNegativeInt(raw.maxToolCalls, "harness.maxToolCalls"),
+    timeoutMs: optionalNonNegativeInt(raw.timeoutMs, "harness.timeoutMs"),
+  };
 }
 
 function parseModel(value: unknown): ModelConfig {
@@ -106,9 +147,12 @@ export function loadConfig(cwd: string): AppConfig {
     throw new Error(`${CONFIG_FILENAME} 中的 "stream" 必须是 true 或 false`);
   }
 
+  const harness = raw.harness === undefined ? undefined : parseHarness(raw.harness);
+
   return {
     ...(model ? { model } : {}),
     ...(typeof stream === "boolean" ? { stream } : {}),
+    ...(harness ? { harness } : {}),
   };
 }
 

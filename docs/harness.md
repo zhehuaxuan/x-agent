@@ -9,9 +9,14 @@
   - `input`：用户指令
   - `cwd` / `model` / `systemPrompt` / `tools`：可选的沙箱或权限覆盖项
   - `inMemory`：默认 `true`，确保每次运行不污染真实磁盘会话历史
+  - `maxConsecutiveToolErrors`：连续工具失败熔断阈值，默认 `3`（传 `0` 不限制）
+  - `maxRepeatedToolCalls`：连续相同工具与参数重复调用熔断阈值，默认 `3`（传 `0` 不限制）
+  - `maxToolCalls`：单次任务最大工具调用总步数，默认 `100`（传 `0` 不限制）
+  - `timeoutMs`：单次任务超时时间，默认 `300000`（5 分钟，传 `0` 不限制）
+  - 以上 4 项均可在 `config.yaml` 的 `harness:` 下配置默认值，优先级为：`HarnessTask 传参 > config.yaml > 代码默认值`。
   - `onText`：可选的流式输出回调
 - **`ToolTrace`**：记录每次工具调用的 `toolName`、`args`、`isError` 与 `durationMs`
-- **`HarnessResult`**：汇总任务执行结果，包含 `ok`、`output`、`toolTraces`、`durationMs`、`contextUsage` 与 `error`
+- **`HarnessResult`**：汇总任务执行结果，包含 `ok`、`output`、`toolTraces`、`durationMs`、`contextUsage`、`abortedReason` 与 `error`
 
 ## 2. 运行单个任务（`src/harness/index.ts`）
 

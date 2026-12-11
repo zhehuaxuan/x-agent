@@ -30,9 +30,24 @@ export interface HarnessTask {
   tools?: string[];
   /** 是否使用纯内存会话隔离运行，默认 true（避免污染用户真实会话历史） */
   inMemory?: boolean;
+  /** 连续工具执行失败达到该次数时触发熔断中止，默认 3（传 0 表示不限制） */
+  maxConsecutiveToolErrors?: number;
+  /** 连续调用完全相同工具与参数达到该次数时触发死循环熔断，默认 3（传 0 表示不限制） */
+  maxRepeatedToolCalls?: number;
+  /** 单次任务允许的最大工具调用总步数，默认 100（传 0 表示不限制） */
+  maxToolCalls?: number;
+  /** 单次任务最大执行超时（毫秒），默认 300000（5 分钟，传 0 表示不限制） */
+  timeoutMs?: number;
   /** 可选：流式文本回调 */
   onText?: (delta: string) => void;
 }
+
+/** 触发 Harness 主动熔断的原因。 */
+export type HarnessAbortReason =
+  | "consecutive_tool_errors"
+  | "repeated_tool_call"
+  | "max_tool_calls"
+  | "timeout";
 
 /** Harness 单次任务执行结果与可观测指标。 */
 export interface HarnessResult {
@@ -42,5 +57,6 @@ export interface HarnessResult {
   toolTraces: ToolTrace[];
   durationMs: number;
   contextUsage?: ContextUsage;
+  abortedReason?: HarnessAbortReason;
   error?: string;
 }

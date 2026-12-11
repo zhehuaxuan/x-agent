@@ -20,3 +20,10 @@ model:
 
 # 是否流式输出：true 逐字打印，false 等完整回复后一次性打印
 stream: true
+
+# Harness 熔断与预算默认配置（传 0 表示不限制）
+harness:
+  maxConsecutiveToolErrors: 3
+  maxRepeatedToolCalls: 3
+  maxToolCalls: 100
+  timeoutMs: 300000
