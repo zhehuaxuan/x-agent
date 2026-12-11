@@ -1,8 +1,18 @@
 # 插件开发指南（Extensions）
 
-`x-agent` 已在 [src/context/loader.ts](../src/context/loader.ts) 中开启 `noExtensions: false`，支持直接通过 Pi SDK 的扩展插件机制在不修改核心源码的情况下扩展工具、命令与生命周期拦截逻辑。
+`x-agent` 支持两种扩展插件方式：
+1. **外部发现加载**：已在 [src/context/loader.ts](../src/context/loader.ts) 中开启 `noExtensions: false`，自动扫描 `.pi/extensions/` 与 `~/.pi/agent/extensions/`；
+2. **源码内置插件**：通过 `src/extensions/` 目录定义，并经 `DefaultResourceLoader` 的 `extensionFactories: BUILTIN_EXTENSIONS` 直接注入。
 
-## 1. 插件发现与加载机制
+## 1. 项目内置插件（`src/extensions/`）
+
+当前项目内置了请求上下文持久化插件 [src/extensions/persist-context.ts](../src/extensions/persist-context.ts)（由 [src/extensions/index.ts](../src/extensions/index.ts) 汇总导出）：
+
+- 监听 `session_start` 重置请求序号；
+- 监听 `before_provider_request` 钩子，在每次向模型发送 HTTP 请求前，将完整请求 `payload`（含 `model`、`messages`、`tools` 等）追加写入 `~/.pi/logs/context-<sessionId>.jsonl`（Windows 下为 `C:\Users\<用户名>\.pi\logs\...`）；
+- 与 `~/.pi/agent/sessions/.../*.jsonl`（用于断点续聊的会话历史）互补，专门用于排查提示词组装、验证 KV Cache 前缀稳定性以及 Harness 离线分析。
+
+## 2. 外部插件发现与加载机制
 
 ### 1.1 扫描路径
 

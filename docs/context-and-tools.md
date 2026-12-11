@@ -7,19 +7,29 @@
 ### 1.1 资源与环境加载（`src/context/loader.ts`）
 
 - **`ensureProjectAgentContext(cwd)`**：启动时检查 `<cwd>/.pi/AGENTS.md` 是否存在；若不存在，则从 `src/resource/AGENTS.md` 复制默认模板（使用 `flag: "wx"` 避免并发覆盖，也不会覆盖用户已有的修改）。
+- **`ensureProjectSkills(cwd)`**：启动时遍历 `src/resource/skills/` 下的预制技能目录（当前包含 `skill-creator/SKILL.md`），若 `<cwd>/.pi/skills/<name>` 不存在则自动复制过去；已存在则跳过。
 - **`createContextResourceLoader({ cwd, agentDir, systemPrompt })`**：
-  - 开启 `noExtensions: false`、`noSkills: false`、`noThemes: false`、`noContextFiles: false`，允许加载扩展、Skills 技能包、主题以及工作区/全局的 `AGENTS.md` / `CLAUDE.md`；保持 `noPromptTemplates: true`。
-  - 通过 `agentsFilesOverride` 将 `<cwd>/.pi/AGENTS.md` 合并进 SDK 的 `agentsFiles` 列表。
-  - 通过 `systemPromptOverride` 注入基础系统提示词，并附带 `getLocalDateString()` 生成的按天粒度日期（`当前日期：YYYY-MM-DD`）。同一天内前缀完全不变，从而保住推理服务端的 KV Cache 命中率。
+  - 开启 `noExtensions: false`、`noSkills: false`、`noThemes: false`、`noContextFiles: false`；保持 `noPromptTemplates: true`。
+  - **上下文文件发现**：默认扫描 `~/.pi/agent/`、`<cwd>` 及其上级目录中的 `AGENTS.md` / `CLAUDE.md`，并通过 `agentsFilesOverride` 将 `<cwd>/.pi/AGENTS.md` 合并进 `agentsFiles`。
+  - **Skills 技能发现**：开启 `noSkills: false` 后，Pi SDK 会同时加载：
+    1. 项目级目录：`<cwd>/.pi/skills/`（以及 `<cwd>/.agents/skills/`）
+    2. 全局用户级目录：`~/.pi/agent/skills/` 以及跨 Agent 通用目录 `~/.agents/skills/`（如 `C:\Users\<用户名>\.agents\skills\`）
+  - **内置扩展挂载**：通过 `extensionFactories: BUILTIN_EXTENSIONS` 加载 `src/extensions/` 下的内置插件（包含请求上下文持久化插件 `persist-context`，日志写入 `~/.pi/logs/context-<sessionId>.jsonl`）。
+  - **日期与缓存**：通过 `systemPromptOverride` 注入基础系统提示词，并附带 `getLocalDateString()` 生成的按天粒度日期（`当前日期：YYYY-MM-DD`）。同一天内前缀完全不变，从而保住推理服务端的 KV Cache 命中率。
 
-### 1.2 会话持久化与压缩（`src/context/session-manager.ts`）
+### 1.2 Skills 查询与选中（`src/index.ts`）
+
+- 启动时通过 `getLoadedSkills(session)` 读取并打印已加载的全部 Skills。
+- 命令行提供 `/skills`（列出/关键词筛选）、`/skills select [编号或名称]`（选中并在后续对话自动拼接 `/skill:<name>` 展开技能正文）与 `/skills clear`（取消选中）。
+
+### 1.3 会话持久化与压缩（`src/context/session-manager.ts`）
 
 - **`createSessionManager(cwd, options)`**：
   - `inMemory: true`：纯内存模式（`SessionManager.inMemory`），不落盘，适合测试或 Harness 隔离执行。
-  - `continueSession: true`（默认）：通过 `SessionManager.continueRecent(cwd)` 恢复当前目录最近一次持久化会话（JSONL 文件位于 `~/.pi/agent/sessions/<encoded-cwd>/`）。
-  - `continueSession: false`：通过 `SessionManager.create(cwd)` 开启全新持久化会话。
+  - `continueSession: false`（默认）：每次启动按新的 `sessionId` 隔离创建持久化会话（`SessionManager.create(cwd)`，JSONL 文件位于 `~/.pi/agent/sessions/<encoded-cwd>/`）。
+  - `continueSession: true`：通过 `SessionManager.continueRecent(cwd)` 恢复当前目录最近一次持久化会话。
 - **`createContextSettings()`**：开启 `compaction: { enabled: true }`（长对话或工具输出接近上下文窗口上限时自动摘要压缩）与 `retry: { enabled: true, maxRetries: 2 }`。
-- **`getContextSnapshot(session)` / `formatContextSnapshot(snapshot)`**：读取当前消息数、token 占用与会话文件路径，供 `/context` 命令与 Harness 采集使用。
+- **`getContextSnapshot(session)` / `formatContextSnapshot(snapshot)`**：读取当前 `sessionId`、消息数、token 占用与历史会话文件路径，供 `/history` 命令与 Harness 采集使用。
 
 ---
 

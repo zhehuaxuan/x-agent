@@ -8,11 +8,13 @@
  * 只需要替换这个文件，内核不用动。
  */
 
+import { existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { chat, createChatAgent } from "./agent/index.js";
 import { loadConfig } from "./config/index.js";
 import { formatContextSnapshot, getContextSnapshot, getLoadedSkills } from "./context/index.js";
+import { getContextLogPath } from "./extensions/index.js";
 
 // 注意：NodeNext 模块解析下，TypeScript 源码里引用相对路径也要写 .js 后缀，
 // 运行时由 tsx 负责映射回 .ts 文件。
@@ -25,18 +27,20 @@ const HELP_TEXT = `可用命令：
   /skills [关键词]       查询全部或按关键词筛选已加载的 Skills
   /skills select [目标]  选中某个 Skill（支持编号或名称，后续对话自动应用）
   /skills clear          取消当前选中的 Skill
-  /context               查看当前会话上下文状态
-  /new                   开启全新会话（清空当前上下文）
+  /context               查看当前扩展插件落盘的请求上下文路径
+  /history               查看当前会话历史记录与占用状态
+  /new                   开启全新会话（分配新的 sessionId）
   /exit                  退出程序`;
 
 function printSessionInfo(session: Awaited<ReturnType<typeof createChatAgent>>) {
+  console.log(`session: ${session.sessionId}`);
   console.log(`model: ${session.model?.provider}/${session.model?.id}`);
   console.log(`tools: ${session.getActiveToolNames().join(", ") || "无"}`);
   const skills = getLoadedSkills(session);
   console.log(`skills: ${skills.map((s) => s.name).join(", ") || "无"}`);
   const messageCount = session.messages.length;
   if (messageCount > 0) {
-    console.log(`context: 已恢复 ${messageCount} 条历史消息`);
+    console.log(`history: 已恢复 ${messageCount} 条历史消息`);
   }
 }
 
@@ -165,6 +169,19 @@ async function main() {
           continue;
         }
         if (input === "/context") {
+          const logPath = getContextLogPath(session.sessionId);
+          console.log(`会话 ID: ${session.sessionId}`);
+          console.log(`请求上下文路径: ${logPath}`);
+          if (existsSync(logPath)) {
+            const content = readFileSync(logPath, "utf8");
+            const count = content.split("\n").filter((line) => line.trim() !== "").length;
+            console.log(`状态: 已记录 ${count} 次模型请求`);
+          } else {
+            console.log("状态: 尚未发起模型请求（发送消息后自动生成）");
+          }
+          continue;
+        }
+        if (input === "/history") {
           const lines = formatContextSnapshot(getContextSnapshot(session));
           for (const line of lines) {
             console.log(line);

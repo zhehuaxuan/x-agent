@@ -13,4 +13,4 @@ export const BUILTIN_EXTENSIONS: InlineExtension[] = [
   },
 ];
 
-export { persistContextExtension };
+export { getContextLogDir, getContextLogPath, default as persistContextExtension } from "./persist-context.js";
