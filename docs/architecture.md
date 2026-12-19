@@ -15,19 +15,20 @@
                    └─ chat.ts     单轮对话与事件流
                   /             |             \
                  v              v              v
-     [ src/config/ ]    [ src/context/ ]    [ src/tools/ ]
+     [ src/config/ ]   [ src/harness/context/ ]   [ src/tools/ ]
      配置与模型解析      资源/持久化/压缩     内置与自定义工具
 ```
 
 ### 各模块职责
 
-- **`src/index.ts`**：纯命令行交互壳，负责 REPL 输入循环、Slash 命令（`/help`、`/tools`、`/context`、`/new`、`/exit`）以及终端流式打印。
+- **`src/index.ts`**：纯命令行交互壳，负责 REPL 输入循环、Slash 命令（`/help`、`/tools`、`/skills`、`/context`、`/history`、`/new`、`/exit`）以及终端流式打印。
 - **`src/agent/session.ts`**：通过 `createChatAgent()` 将模型、系统提示词、上下文管理器和工具集组装为 `AgentSession`。
 - **`src/agent/chat.ts`**：通过 `chat()` 订阅 `AgentSession` 事件并调用 `session.prompt(input)`，向外抛出流式增量（`onText`）、工具调用状态（`onToolStart` / `onToolEnd`）与压缩状态（`onCompaction`）。
-- **`src/config/`**：`loadConfig()` 优先读取 `<cwd>/config.yaml`，不存在时回退到 `src/resource/config.yaml`；`resolveModel()` 解析内置模型并注入运行时 `apiKey` / `baseUrl`。
-- **`src/context/`**：管理项目上下文加载、会话持久化与自动压缩策略。
+- **`src/config/`**：`loadConfig()` 优先读取 `<cwd>/config.yaml`，不存在时回退到 `src/resource/config.yaml`，并解析 `model`、`stream` 与 `harness` 熔断配置；`resolveModel()` 解析内置模型并注入运行时 `apiKey` / `baseUrl`。
 - **`src/tools/`**：管理 SDK 内置工具白名单与自定义工具实现。
-- **`src/harness/`**：以内存隔离方式运行单次任务并收集完整执行轨迹。
+- **`src/harness/`**：以内存隔离方式运行单次任务、收集完整执行轨迹并执行 4 项内置熔断保护，内部集成：
+  - **`src/harness/context/`**：管理项目上下文加载、会话持久化与自动压缩策略。
+  - **`src/harness/security/`**：提供安全策略契约（`SecurityPolicy` / `SecurityDecision`）及工作区路径防逃逸、敏感文件校验等基础函数（当前已独立预留，尚未接入工具执行链路）。
 
 ## 2. 流式输出与事件订阅机制
 

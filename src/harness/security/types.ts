@@ -28,3 +28,11 @@ export interface SecurityPolicy {
   /** 需要拦截或二次确认的高危命令关键词 */
   dangerousCommandPatterns: string[];
 }
+
+/** 交互式人工确认与提问回调接口（由 TUI / Web 外壳实现并注入）。 */
+export interface UserInteractionHandler {
+  /** 高危操作人工审批：返回 true 允许执行，false 拦截。 */
+  confirm(reason: string, ctx: ToolSecurityContext): Promise<boolean>;
+  /** ask_user 工具向用户提问并返回回答文本。 */
+  askUser(question: string, options?: string[]): Promise<string>;
+}

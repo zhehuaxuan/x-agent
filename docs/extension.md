@@ -1,7 +1,7 @@
 # 插件开发指南（Extensions）
 
 `x-agent` 支持两种扩展插件方式：
-1. **外部发现加载**：已在 [src/context/loader.ts](../src/context/loader.ts) 中开启 `noExtensions: false`，自动扫描 `.pi/extensions/` 与 `~/.pi/agent/extensions/`；
+1. **外部发现加载**：已在 [src/harness/context/loader.ts](../src/harness/context/loader.ts) 中开启 `noExtensions: false`，自动扫描 `.pi/extensions/` 与 `~/.pi/agent/extensions/`；
 2. **源码内置插件**：通过 `src/extensions/` 目录定义，并经 `DefaultResourceLoader` 的 `extensionFactories: BUILTIN_EXTENSIONS` 直接注入。
 
 ## 1. 项目内置插件（`src/extensions/`）

@@ -1,0 +1,35 @@
+# x-agent 项目配置模板（启动时自动初始化到 .pi/config.yaml）
+#
+# 配置读取优先级：
+#   <cwd>/config.yaml > <cwd>/.pi/config.yaml > 内置默认模板
+#
+# 模型来源优先级：
+#   createChatAgent({ model }) > 环境变量 PI_MODEL > config.yaml > 代码默认值
+#
+# 说明：
+#   - apiKey 留空时，回退到环境变量（如 OPENCODE_API_KEY）/ ~/.pi/agent/auth.json。
+#   - baseUrl 留空时，使用内置模型自带的接口地址。
+#   - provider/id 必须存在于 Pi 的内置模型目录中。
+
+model:
+  provider: opencode-go
+  id: deepseek-v4.1-flash
+  apiKey: ""
+  baseUrl: ""
+  # 可选：覆盖模型上下文窗口与单次最大输出上限（tokens），留空则沿用内置目录默认值
+  # contextWindow: 128000
+  # maxTokens: 32768
+
+# 是否流式输出：true 逐字打印，false 等完整回复后一次性打印
+stream: true
+
+# Harness 熔断与预算默认配置（传 0 表示不限制）
+harness:
+  maxConsecutiveToolErrors: 3
+  maxRepeatedToolCalls: 3
+  maxToolCalls: 100
+  timeoutMs: 300000
+  # 上下文占用达到该比例时触发自动压缩（(0, 1)，默认 0.8 即 80% 触发）
+  compactionThreshold: 0.8
+  # 压缩时保留最近完整对话轮数（默认 2 轮，其余更早历史压缩为摘要）
+  keepRecentTurns: 2

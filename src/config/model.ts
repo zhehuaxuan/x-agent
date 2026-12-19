@@ -22,7 +22,12 @@ export async function resolveModel(cfg: ModelConfig, agentDir: string) {
     throw new Error(`找不到模型 "${cfg.provider}/${cfg.id}"，请检查 provider/id 是否正确`);
   }
 
-  const model = cfg.baseUrl ? { ...base, baseUrl: cfg.baseUrl } : base;
+  const model = {
+    ...base,
+    ...(cfg.baseUrl ? { baseUrl: cfg.baseUrl } : {}),
+    ...(cfg.contextWindow !== undefined ? { contextWindow: cfg.contextWindow } : {}),
+    ...(cfg.maxTokens !== undefined ? { maxTokens: cfg.maxTokens } : {}),
+  };
   if (!cfg.apiKey) return { model };
 
   const modelRuntime = await ModelRuntime.create({

@@ -7,7 +7,7 @@
 
 import { chat, createChatAgent } from "../agent/index.js";
 import { loadConfig } from "../config/index.js";
-import { getContextSnapshot } from "../context/index.js";
+import { getContextSnapshot } from "./context/index.js";
 import type { HarnessAbortReason, HarnessResult, HarnessTask, ToolTrace } from "./types.js";
 
 export type { HarnessAbortReason, HarnessResult, HarnessTask, ToolTrace } from "./types.js";

@@ -33,11 +33,24 @@ console.log(result.ok, result.toolTraces, result.output);
 ```
 
 `runHarnessTask()` 内部会自动：
-1. 调用 `createChatAgent()` 创建默认纯内存会话；
-2. 通过 `chat()` 的 `onToolStart` / `onToolEnd` 按调用顺序记录每一步 `ToolTrace`；
-3. 在 `finally` 中保证调用 `session.dispose()` 释放资源。
+1. 读取 `config.yaml` 中的 `harness` 配置并与任务入参合并，确定 4 项熔断阈值；
+2. 调用 `createChatAgent()` 创建默认纯内存会话，并按 `timeoutMs` 启动超时定时器；
+3. 通过 `chat()` 的 `onToolStart` / `onToolEnd` 按调用顺序记录每一步 `ToolTrace`，实时检测连续失败、重复死循环与最大步数，触发阈值或超时时调用 `session.abort()` 中止任务并记录 `abortedReason`；
+4. 在 `finally` 中清理定时器并保证调用 `session.dispose()` 释放资源。
 
-## 3. 推荐扩展方向
+## 3. 安全沙箱与拦截护栏（`src/harness/security/`）
+
+安全策略模块已正式接入 Pi SDK 的 `tool_call` 运行时拦截链路：
+
+- **核心契约（`src/harness/security/types.ts`）**：定义 `SecurityAction`（`"allow" | "block" | "confirm"`）、`SecurityDecision`、`ToolSecurityContext`、`SecurityPolicy` 与 `UserInteractionHandler`（`confirm` + `askUser`，供 TUI / Web 外壳注入）。
+- **策略引擎（`src/harness/security/policy.ts`）**：
+  - `DEFAULT_SECURITY_POLICY`：默认开启 `restrictToWorkspace: true`，内置敏感路径规则（`.env`、`.env.*`、`config.yaml`、`auth.json`、`id_rsa`、`id_ed25519` 以及 `.pem`/`.key`/`.p12`/`.pfx`）。
+  - `isPathWithinWorkspace(targetPath, cwd)`：沿父目录向上调用 `realpathSync()` 解析真实路径，防止路径穿越与符号链接穿透逃逸。
+  - `matchDangerousCommand(command, policy)`：正则 + 关键词识别高危命令（`rm -rf`、PowerShell `Remove-Item -Recurse -Force`、`del/rmdir /s`、`Format-Volume`/`mkfs`/`dd`、Git `push --force`/`reset --hard`/`clean -fd`、`curl/wget | sh` / `iex`）。
+  - `evaluateToolSecurity(ctx, policy)`：文件类工具越界或敏感路径直接 `block`，高危命令返回 `confirm`。
+- **运行时护栏（`src/harness/security/guard.ts`）**：通过 `createSecurityGuardExtension()` 挂载至 `tool_call` 钩子；`block` 硬拦截，`confirm` 调用交互审批回调，无交互通道时默认 **fail-closed 拦截**。
+
+## 4. 推荐扩展方向
 
 基于当前底座，可以按需在 `src/harness/` 下继续新增：
 - **`runner.ts`**：读取 JSON/YAML 测试集，支持并发控制、超时中断与多次采样（pass@k）。

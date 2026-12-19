@@ -1,0 +1,308 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 860" width="1380" height="860" role="img" aria-label="x-agent Harness 能力全景图（7 层成熟度视图）">
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; font-weight: 400; fill: #475569; }
+      .legend-text { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .layer-badge-text { font-size: 11px; font-weight: 700; fill: #ffffff; }
+      .layer-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .layer-en { font-size: 11px; font-weight: 500; fill: #64748b; }
+      .layer-stat { font-size: 11px; font-weight: 600; fill: #334155; }
+      .card-text-light { font-size: 12.5px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+      .card-text-none { font-size: 12.5px; font-weight: 500; fill: #475569; text-anchor: middle; }
+      .footer { font-size: 11.5px; font-weight: 400; fill: #64748b; }
+    </style>
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0.75" y="0.75" width="1378.5" height="858.5" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="28" y="40" class="font title">x-agent Harness 能力全景图</text>
+  <text x="28" y="63" class="font subtitle">对标业界 SOTA AI Agent（Claude Code / Codex / Devin / OpenHands） · 7 维度横向分层 × 42 项核心子能力成熟度评估</text>
+
+  <!-- Legend Bar (Full Width Row) -->
+  <g transform="translate(24, 76)">
+    <rect x="0" y="0" width="1332" height="40" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="18" y="25" class="font layer-en">成熟度图例：</text>
+    <!-- Leading -->
+    <rect x="104" y="11" width="18" height="18" rx="5" fill="#7c3aed"/>
+    <text x="130" y="25" class="font legend-text">已实现 · 具备极强竞争力 (0/42)</text>
+    <!-- Competitive -->
+    <rect x="356" y="11" width="18" height="18" rx="5" fill="#16a34a"/>
+    <text x="382" y="25" class="font legend-text">已实现 · 具备竞争力 (4/42)</text>
+    <!-- Basic -->
+    <rect x="580" y="11" width="18" height="18" rx="5" fill="#2563eb"/>
+    <text x="606" y="25" class="font legend-text">已实现 · 基本能力具备 (13/42)</text>
+    <!-- None -->
+    <rect x="824" y="11" width="18" height="18" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="850" y="25" class="font legend-text">未实现 (25/42)</text>
+  </g>
+
+  <!-- ==================== L1: 执行环境 ==================== -->
+  <g transform="translate(24, 128)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#0ea5e9"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L1</text>
+    <text x="54" y="30" class="font layer-title">执行环境</text>
+    <text x="18" y="50" class="font layer-en">Execution Environment</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6</text>
+
+    <!-- Cards -->
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">本地工作区与</text>
+      <text x="88" y="44" class="font card-text-light">Shell 执行</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">会话级内存隔离</text>
+      <text x="274" y="44" class="font card-text-light">(inMemory)</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">多模型路由与</text>
+      <text x="460" y="44" class="font card-text-light">凭证管理</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">容器 / MicroVM</text>
+      <text x="646" y="44" class="font card-text-none">强沙箱</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">Worktree 隔离与</text>
+      <text x="832" y="44" class="font card-text-none">快照回滚</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">云端弹性与</text>
+      <text x="1018" y="44" class="font card-text-none">异步长时运行时</text>
+    </g>
+  </g>
+
+  <!-- ==================== L2: 工具接口 ==================== -->
+  <g transform="translate(24, 226)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#6366f1"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L2</text>
+    <text x="54" y="30" class="font layer-title">工具接口</text>
+    <text x="18" y="50" class="font layer-en">Tool Interface</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">基础文件与</text>
+      <text x="88" y="44" class="font card-text-light">命令行工具集</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">工具白名单与</text>
+      <text x="274" y="44" class="font card-text-light">动态注册</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">Skills 发现与</text>
+      <text x="460" y="44" class="font card-text-light">按需加载</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">MCP 协议与</text>
+      <text x="646" y="44" class="font card-text-none">外部生态集成</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">LSP / 浏览器 /</text>
+      <text x="832" y="44" class="font card-text-none">多模态工具</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">输出截断分页与</text>
+      <text x="1018" y="44" class="font card-text-none">错误自愈</text>
+    </g>
+  </g>
+
+  <!-- ==================== L3: 上下文与记忆 ==================== -->
+  <g transform="translate(24, 324)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#10b981"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L3</text>
+    <text x="54" y="30" class="font layer-title">上下文与记忆</text>
+    <text x="18" y="50" class="font layer-en">Context &amp; Memory</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6（含 1 竞争力）</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#16a34a" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">规范注入与</text>
+      <text x="88" y="44" class="font card-text-light">KV Cache 稳定</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">JSONL 会话</text>
+      <text x="274" y="44" class="font card-text-light">持久化与续聊</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">长对话自动</text>
+      <text x="460" y="44" class="font card-text-light">摘要压缩</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">Token 预算与</text>
+      <text x="646" y="44" class="font card-text-none">动态上下文裁剪</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">跨会话长期</text>
+      <text x="832" y="44" class="font card-text-none">记忆与画像</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">代码库索引与</text>
+      <text x="1018" y="44" class="font card-text-none">混合检索 (RAG)</text>
+    </g>
+  </g>
+
+  <!-- ==================== L4: 生命周期与编排 ==================== -->
+  <g transform="translate(24, 422)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#f59e0b"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L4</text>
+    <text x="54" y="30" class="font layer-title">生命周期与编排</text>
+    <text x="18" y="50" class="font layer-en">Lifecycle &amp; Orchestration</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6（含 1 竞争力）</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">流式事件驱动与</text>
+      <text x="88" y="44" class="font card-text-light">异常收口</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#16a34a" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">41 生命周期钩子</text>
+      <text x="274" y="44" class="font card-text-light">与插件体系</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">瞬时故障</text>
+      <text x="460" y="44" class="font card-text-light">自动重试</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">规划-执行分离</text>
+      <text x="646" y="44" class="font card-text-none">(Plan Mode)</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">子代理委派与</text>
+      <text x="832" y="44" class="font card-text-none">多 Agent 协作</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">后台守护、定时</text>
+      <text x="1018" y="44" class="font card-text-none">与断点续跑</text>
+    </g>
+  </g>
+
+  <!-- ==================== L5: 可观测性 ==================== -->
+  <g transform="translate(24, 520)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#06b6d4"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L5</text>
+    <text x="54" y="30" class="font layer-title">可观测性</text>
+    <text x="18" y="50" class="font layer-en">Observability</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6（含 1 竞争力）</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">工具调用轨迹</text>
+      <text x="88" y="44" class="font card-text-light">(ToolTrace)</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#16a34a" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">请求级全量落盘</text>
+      <text x="274" y="44" class="font card-text-light">与离线回放</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">上下文与 Token</text>
+      <text x="460" y="44" class="font card-text-light">实时快照</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">分步成本核算与</text>
+      <text x="646" y="44" class="font card-text-none">延迟剖析</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">OpenTelemetry</text>
+      <text x="832" y="44" class="font card-text-none">标准化追踪</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">轨迹可视化与</text>
+      <text x="1018" y="44" class="font card-text-none">双版本 Diff</text>
+    </g>
+  </g>
+
+  <!-- ==================== L6: 验证与评估 ==================== -->
+  <g transform="translate(24, 618)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#8b5cf6"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L6</text>
+    <text x="54" y="30" class="font layer-title">验证与评估</text>
+    <text x="18" y="50" class="font layer-en">Verification &amp; Evaluation</text>
+    <text x="18" y="69" class="font layer-stat">已具备 1 / 6</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">单任务隔离</text>
+      <text x="88" y="44" class="font card-text-light">运行底座</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="274" y="26" class="font card-text-none">批量评测集与</text>
+      <text x="274" y="44" class="font card-text-none">pass@k 采样</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="460" y="26" class="font card-text-none">确定性断言与</text>
+      <text x="460" y="44" class="font card-text-none">环境状态校验</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">LLM-as-a-Judge</text>
+      <text x="646" y="44" class="font card-text-none">与轨迹评分</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">CI 自动化回归</text>
+      <text x="832" y="44" class="font card-text-none">门禁与报告</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">执行中自验证闭环</text>
+      <text x="1018" y="44" class="font card-text-none">(Lint / Test)</text>
+    </g>
+  </g>
+
+  <!-- ==================== L7: 治理与安全 ==================== -->
+  <g transform="translate(24, 716)">
+    <rect x="0" y="0" width="1332" height="86" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="0" y="0" width="6" height="86" rx="3" fill="#ef4444"/>
+    <rect x="18" y="16" width="28" height="18" rx="5" fill="#0f172a"/>
+    <text x="32" y="29" class="font layer-badge-text" text-anchor="middle">L7</text>
+    <text x="54" y="30" class="font layer-title">治理与安全</text>
+    <text x="18" y="50" class="font layer-en">Governance &amp; Security</text>
+    <text x="18" y="69" class="font layer-stat">已具备 3 / 6（含 1 竞争力）</text>
+
+    <g transform="translate(206, 13)">
+      <rect x="0" y="0" width="176" height="60" rx="8" fill="#16a34a" filter="url(#card-shadow)"/>
+      <text x="88" y="26" class="font card-text-light">4 项运行</text>
+      <text x="88" y="44" class="font card-text-light">熔断保护</text>
+
+      <rect x="186" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="274" y="26" class="font card-text-light">分层预算与</text>
+      <text x="274" y="44" class="font card-text-light">阈值配置</text>
+
+      <rect x="372" y="0" width="176" height="60" rx="8" fill="#2563eb" filter="url(#card-shadow)"/>
+      <text x="460" y="26" class="font card-text-light">路径沙箱与</text>
+      <text x="460" y="44" class="font card-text-light">敏感文件策略*</text>
+
+      <rect x="558" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="646" y="26" class="font card-text-none">高危命令拦截与</text>
+      <text x="646" y="44" class="font card-text-none">人工审批 (HITL)</text>
+
+      <rect x="744" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="832" y="26" class="font card-text-none">输出脱敏与</text>
+      <text x="832" y="44" class="font card-text-none">防提示词注入</text>
+
+      <rect x="930" y="0" width="176" height="60" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 3"/>
+      <text x="1018" y="26" class="font card-text-none">企业级 RBAC 与</text>
+      <text x="1018" y="44" class="font card-text-none">网络出口管控</text>
+    </g>
+  </g>
+
+  <!-- Footer Note -->
+  <text x="28" y="834" class="font footer">注：*「路径沙箱与敏感文件策略」已在 src/harness/security/policy.ts 实现基础校验函数，尚未接入 tool_call 运行时拦截链路。详细标准与现状见下方对照表。</text>
+</svg>

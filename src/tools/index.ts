@@ -7,6 +7,7 @@
  */
 
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
+import { ASK_USER_TOOL_NAME, createAskUserTool } from "./ask-user.js";
 import { currentTimeTool } from "./get-current-time.js";
 import { weatherTool } from "./get-weather.js";
 
@@ -40,6 +41,7 @@ export const DEFAULT_TOOLS: string[] = [
   "bash",
   "powershell",
   ...CUSTOM_TOOLS.map((tool) => tool.name),
+  ASK_USER_TOOL_NAME,
 ];
 
-export { currentTimeTool, weatherTool };
+export { ASK_USER_TOOL_NAME, createAskUserTool, currentTimeTool, weatherTool };

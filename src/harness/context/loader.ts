@@ -7,14 +7,22 @@
  *   3. 封装 Pi SDK 的 DefaultResourceLoader，加载项目上下文并注入系统提示词
  */
 
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DefaultResourceLoader, type AgentSession, type Skill } from "@earendil-works/pi-coding-agent";
-import { BUILTIN_EXTENSIONS } from "../extensions/index.js";
+import { BUILTIN_EXTENSIONS } from "../../extensions/index.js";
+import {
+  createSecurityGuardExtension,
+  type SecurityPolicy,
+  type UserInteractionHandler,
+} from "../security/index.js";
+import persistContextExtension from "./persist-context.js";
+import toolOffloadExtension from "./tool-offload.js";
+import { createTurnCompactionExtension } from "./turn-compaction.js";
 
-const RESOURCE_AGENTS_PATH = fileURLToPath(new URL("../resource/AGENTS.md", import.meta.url));
-const RESOURCE_SKILLS_DIR = fileURLToPath(new URL("../resource/skills", import.meta.url));
+const RESOURCE_AGENTS_PATH = fileURLToPath(new URL("../../resource/AGENTS.md", import.meta.url));
+const RESOURCE_SKILLS_DIR = fileURLToPath(new URL("../../resource/skills", import.meta.url));
 const PROJECT_PI_DIR = ".pi";
 const PROJECT_AGENTS_FILENAME = "AGENTS.md";
 const PROJECT_SKILLS_DIR = "skills";
@@ -27,6 +35,12 @@ export interface ContextResourceOptions {
   agentDir: string;
   /** 基础系统提示词，会替换 SDK 默认的 system prompt 前导文本 */
   systemPrompt: string;
+  /** 压缩时保留最近完整对话轮数，默认 2 */
+  keepRecentTurns?: number;
+  /** 安全护栏策略（默认 DEFAULT_SECURITY_POLICY） */
+  securityPolicy?: SecurityPolicy;
+  /** 高危操作人工审批回调（不传则默认 fail-closed 拦截） */
+  onConfirm?: UserInteractionHandler["confirm"];
 }
 
 /** 返回本地时区的当天日期（YYYY-MM-DD），同一天内保持不变以保证 KV Cache 命中率。 */
@@ -58,6 +72,20 @@ export function ensureProjectAgentContext(cwd: string): string {
   return targetPath;
 }
 
+/** 递归复制目录（使用 copyFileSync 规避 Node 24 Windows 中文路径下 cpSync 静默退出的问题）。 */
+function copyDirRecursive(srcDir: string, dstDir: string): void {
+  mkdirSync(dstDir, { recursive: true });
+  for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+    const srcPath = join(srcDir, entry.name);
+    const dstPath = join(dstDir, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, dstPath);
+    } else if (!existsSync(dstPath)) {
+      copyFileSync(srcPath, dstPath);
+    }
+  }
+}
+
 /**
  * 确保预制 Skills 已初始化到 `<cwd>/.pi/skills/`：
  * 遍历 `src/resource/skills/` 下的每个技能目录，若目标目录尚不存在则复制过去；
@@ -73,7 +101,7 @@ export function ensureProjectSkills(cwd: string): string {
     const srcSkillDir = join(RESOURCE_SKILLS_DIR, entry.name);
     const dstSkillDir = join(targetSkillsDir, entry.name);
     if (!existsSync(dstSkillDir)) {
-      cpSync(srcSkillDir, dstSkillDir, { recursive: true, force: false, errorOnExist: false });
+      copyDirRecursive(srcSkillDir, dstSkillDir);
     }
   }
   return targetSkillsDir;
@@ -111,7 +139,28 @@ export async function createContextResourceLoader(
     noPromptTemplates: true,
     noThemes: false,
     noContextFiles: false,
-    extensionFactories: BUILTIN_EXTENSIONS,
+    extensionFactories: [
+      {
+        name: "persist-context",
+        factory: persistContextExtension,
+      },
+      {
+        name: "tool-offload",
+        factory: toolOffloadExtension,
+      },
+      {
+        name: "turn-compaction",
+        factory: createTurnCompactionExtension(options.keepRecentTurns),
+      },
+      {
+        name: "security-guard",
+        factory: createSecurityGuardExtension({
+          policy: options.securityPolicy,
+          onConfirm: options.onConfirm,
+        }),
+      },
+      ...BUILTIN_EXTENSIONS,
+    ],
     agentsFilesOverride: (base) => {
       if (!existsSync(projectPiAgentsPath)) return base;
       const alreadyLoaded = base.agentsFiles.some((file) => file.path === projectPiAgentsPath);

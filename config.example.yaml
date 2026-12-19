@@ -17,6 +17,9 @@ model:
   id: deepseek-v4.1-flash
   apiKey: ""
   baseUrl: ""
+  # 可选：覆盖模型上下文窗口与单次最大输出上限（tokens），留空则沿用内置目录默认值
+  # contextWindow: 128000
+  # maxTokens: 32768
 
 # 是否流式输出：true 逐字打印，false 等完整回复后一次性打印
 stream: true
@@ -27,3 +30,7 @@ harness:
   maxRepeatedToolCalls: 3
   maxToolCalls: 100
   timeoutMs: 300000
+  # 上下文占用达到该比例时触发自动压缩（(0, 1)，默认 0.8 即 80% 触发）
+  compactionThreshold: 0.8
+  # 压缩时保留最近完整对话轮数（默认 2 轮，其余更早历史压缩为摘要）
+  keepRecentTurns: 2

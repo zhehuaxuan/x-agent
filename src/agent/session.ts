@@ -17,8 +17,9 @@ import {
   createContextSettings,
   createSessionManager,
   type ContextOptions,
-} from "../context/index.js";
-import { CUSTOM_TOOLS, DEFAULT_TOOLS } from "../tools/index.js";
+} from "../harness/context/index.js";
+import type { SecurityPolicy, UserInteractionHandler } from "../harness/security/index.js";
+import { createAskUserTool, CUSTOM_TOOLS, DEFAULT_TOOLS } from "../tools/index.js";
 
 const SYSTEM_PROMPT_PATH = fileURLToPath(new URL("../resource/system-prompt.md", import.meta.url));
 
@@ -35,6 +36,10 @@ export interface ChatAgentOptions extends ContextOptions {
   cwd?: string;
   /** 启用的工具名称列表，默认 DEFAULT_TOOLS */
   tools?: string[];
+  /** 安全护栏策略（默认 DEFAULT_SECURITY_POLICY） */
+  securityPolicy?: SecurityPolicy;
+  /** 交互式确认与 ask_user 提问回调（由 TUI / Web 外壳注入） */
+  interaction?: UserInteractionHandler;
 }
 
 /**
@@ -60,12 +65,24 @@ export async function createChatAgent(options: ChatAgentOptions = {}): Promise<A
 
   const { model, modelRuntime } = await resolveModel(modelConfig, agentDir);
 
-  const resourceLoader = await createContextResourceLoader({ cwd, agentDir, systemPrompt });
+  const resourceLoader = await createContextResourceLoader({
+    cwd,
+    agentDir,
+    systemPrompt,
+    keepRecentTurns: config.harness?.keepRecentTurns,
+    securityPolicy: options.securityPolicy,
+    onConfirm: options.interaction?.confirm,
+  });
   const sessionManager = createSessionManager(cwd, {
     continueSession: options.continueSession,
     inMemory: options.inMemory,
   });
-  const settingsManager = createContextSettings();
+  const compactionThreshold =
+    config.harness?.compactionThreshold ??
+    (config.harness?.compactionReserveRatio !== undefined
+      ? 1 - config.harness.compactionReserveRatio
+      : undefined);
+  const settingsManager = createContextSettings(model, compactionThreshold);
 
   const { session } = await createAgentSession({
     cwd,
@@ -74,7 +91,7 @@ export async function createChatAgent(options: ChatAgentOptions = {}): Promise<A
     modelRuntime,
     thinkingLevel: "off",
     tools: options.tools ?? DEFAULT_TOOLS,
-    customTools: CUSTOM_TOOLS,
+    customTools: [...CUSTOM_TOOLS, createAskUserTool(options.interaction?.askUser)],
     resourceLoader,
     sessionManager,
     settingsManager,
